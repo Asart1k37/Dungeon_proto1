@@ -225,18 +225,17 @@
       margin: 6px 0 0
     }
 
-    .pic {
-      image-rendering: pixelated;
-      display: block;
-      margin: 0 auto 6px;
-      filter: drop-shadow(0 0 8px #05d9e866)
-    }
-
-    .hc .pic {
-      margin: 0 0 2px
-    }
-
-    .cell.cor {
+    .pic{image-rendering:pixelated;display:block;margin:0 auto 6px;filter:drop-shadow(0 0 8px #05d9e866)}
+.hc .pic{margin:0 0 2px}
+.dicerow{display:flex;gap:10px;margin:6px 0}
+.die2{width:58px;height:58px;padding:0;font:400 34px/1 'VT323',monospace;border:2px solid #05d9e8;color:#05d9e8;background:#0b0912;box-shadow:0 0 10px #05d9e866}
+.die2.sel{border-color:#ffd319;color:#ffd319;box-shadow:0 0 16px #ffd319}
+.die2.used{opacity:.3;box-shadow:none}
+.acts button small{display:block;color:var(--mut);font-size:15px;line-height:16px;text-transform:none}
+.grid.inb .w-field{display:none}
+.grid.inb{grid-template-areas:"hand char items" "enemy enemy log"}
+@media (max-width:860px){.grid.inb{grid-template-areas:"char" "enemy" "hand" "items" "log"}}
+.cell.cor{
       border-style: dashed;
       font-size: 15px
     }
@@ -932,21 +931,17 @@
           монстра из руки за очки зла тоже стоит действие.</li>
         <li>Новая комната: бросок d6. Больше очков зла комнаты — засады нет, иначе нападают монстры на сумму не больше
           этого зла. Вход даёт очки зла, равные злу комнаты.</li>
-        <li>Бой: d6 плюс стат против d6 плюс тот же стат защитника. Побеждает атакующий, если сумма больше, урон равен
-          стату.</li>
+        <li>Бой идёт на двух кубиках. В свой ход ты бросаешь два кубика и распределяешь их: один идёт в удар статом (кубик плюс стат против кубика защитника плюс его стат; такой удар один за ход) или в побег, а предметам из активной руки можно отдать один кубик или оба, если вместе они дают цену предмета. Враг тоже бросает два кубика, и ты видишь их заранее в жёлтой строке.</li>
         <li>Побег бросается на ловкость. Выиграл на 3 и больше: уходишь в прошлую комнату. Выиграл меньше: остаёшься в
           комнате вне ближнего боя, но монстры с дальностью 2 стреляют вдогонку (и ты тоже, если есть предмет на
           дальность). Оставшиеся монстры настигают тебя в начале следующего хода.</li>
-        <li>Элитные враги (Скелет-рыцарь, Тёмный маг, Ржавая слизь) имеют способности: заряжаются ход и бьют сильнее,
-          либо ослабляют голема. Что враг сделает дальше, написано в окне «Враг» жёлтой строкой.</li>
+        <li>У элитных врагов и босса есть «рука» способностей с ценой. Если кубики врага дают нужную сумму, он применяет способность вместо обычной атаки. Что он сделает, видно заранее.</li><li>Активные предметы (Пневмобур, Ремонтный модуль, Щит-генератор, Тёмный кристалл) сначала кладутся в активную руку (максимум 2, они занимают груз), а в бою применяются кубиками.</li>
         <li>За убитого монстра получаешь очки добра, равные его цене. Предметы занимают груз (всего 3).</li>
         <li>Когда заканчиваешь ход, рука добирается до 5 карт. Если в руке больше 5 (например, после добычи), сначала
           сам выбираешь, что сбросить: добро уходит в сброс, монстры возвращаются в логово.</li>
         <li>Клавиши: 1–5 карты в руке, Q, W, E удар физикой, магией и побег, стрелки или WASD идти и выбирать клетку,
           Enter поставить комнату, R повернуть, Пробел завершить ход.</li>
-        <li>В нижней части колоды лежит комната босса (на карте подписана «БОСС»), это и есть выход этажа. Входить в неё
-          сразу необязательно, можно сначала подготовиться. Босс бьёт первым, а победа над ним проходит этаж. Комнаты в
-          колоде конечны: если они
+        <li>В нижней части колоды лежит комната босса (на карте подписана «БОСС»), это и есть выход этажа. Входить в неё сразу необязательно, можно сначала подготовиться. Босс бьёт первым, а победа над ним проходит этаж. Комнаты в колоде конечны: если они
           кончились, а выход не найден, этаж проигран.</li>
       </ul>
     </details>
@@ -967,11 +962,11 @@
   <script src="mine.js"></script>
   <script>
     const r = n => Math.floor(Math.random() * n), d6 = () => 1 + r(6), sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1);[a[i], a[j]] = [a[j], a[i]] } return a };
-    const MON = { gob: { n: 'Гоблин', r: 1, c: 1, hp: 3, p: 1, m: 1, a: 2 }, arb: { n: 'Гоблин с арбалетом', r: 2, c: 2, hp: 3, p: 2, m: 1, a: 1 }, ske: { n: 'Скелет', r: 1, c: 2, hp: 4, p: 2, m: 1, a: 1 }, spe: { n: 'Скелет-копейщик', r: 2, c: 3, hp: 4, p: 3, m: 1, a: 0 }, zom: { n: 'Зомби', r: 1, c: 2, hp: 6, p: 2, m: 1, a: 0 }, shd: { n: 'Зомби со щитом', r: 1, c: 3, hp: 7, p: 2, m: 1, a: 1, sh: 1 }, kn: { n: 'Скелет-рыцарь', el: 1, c: 4, hp: 8, p: 3, m: 1, a: 0, r: 1, ab: 'axe', cd: 2 }, mg: { n: 'Тёмный маг', el: 1, c: 4, hp: 4, p: 0, m: 3, a: 1, r: 2, at: 'm', ab: 'sphere', cd: 3 }, sl: { n: 'Ржавая слизь', el: 1, c: 3, hp: 7, p: 1, m: 1, a: 0, r: 1, ab: 'rust' }, bs: { n: 'Рыцарь-великан', boss: 1, el: 1, c: 9, hp: 12, p: 3, m: 1, a: 0, r: 1, ab: 'boss' } };
-    const IT = { pl: { n: 'Стальные пластины', cap: 2, g: 1, p: 1, e: '+1 физ' }, le: { n: 'Кристалл-линза', cap: 2, g: 1, m: 1, e: '+1 маг' }, sp: { n: 'Пружинные сочленения', cap: 1, g: 1, a: 1, e: '+1 ловк' }, rg: { n: 'Манипулятор-удлинитель', cap: 1, g: 1, r: 1, e: '+1 дальность' }, tk: { n: 'Запасной бак', cap: 1, g: 1, hp: 2, e: '+2 HP' }, ar: { n: 'Бронеплита', cap: 3, g: 2, hp: 3, e: '+3 HP' } };
-    const SP = { rep: { n: 'Ремонт', g: 1, e: '+2 HP сейчас' }, ov: { n: 'Перегрузка', g: 1, p: 1, e: '+1 физ до конца боя' }, fo: { n: 'Фокус', g: 1, m: 1, e: '+1 маг до конца боя' }, lu: { n: 'Смазка', g: 1, a: 1, e: '+1 ловк до конца боя' } };
+    const MON = { gob: { n: 'Гоблин', r: 1, c: 1, hp: 3, p: 1, m: 1, a: 2 }, arb: { n: 'Гоблин с арбалетом', r: 2, c: 2, hp: 3, p: 2, m: 1, a: 1 }, ske: { n: 'Скелет', r: 1, c: 2, hp: 4, p: 2, m: 1, a: 1 }, spe: { n: 'Скелет-копейщик', r: 2, c: 3, hp: 4, p: 3, m: 1, a: 0 }, zom: { n: 'Зомби', r: 1, c: 2, hp: 6, p: 2, m: 1, a: 0 }, shd: { n: 'Зомби со щитом', r: 1, c: 3, hp: 7, p: 2, m: 1, a: 1, sh: 1 }, kn: { n: 'Скелет-рыцарь', el: 1, c: 4, hp: 8, p: 3, m: 1, a: 0, r: 1, hand:[{id:'axe',n:'Рубящий удар',c:9,dmg:5}] }, mg: { n: 'Тёмный маг', el: 1, c: 4, hp: 4, p: 0, m: 3, a: 1, r: 2, at: 'm', hand:[{id:'sphere',n:'Тёмная сфера',c:7,dmg:4}] }, sl: { n: 'Ржавая слизь', el: 1, c: 3, hp: 7, p: 1, m: 1, a: 0, r: 1, ab:'rust'},bs:{n:'Рыцарь-великан',boss:1,el:1,c:9,hp:12,p:3,m:1,a:0,r:1,hand:[{id:'smash',n:'Сокрушающий удар',c:8,dmg:5}]}};
+    const IT = { pl: { n: 'Стальные пластины', cap: 2, g: 1, p: 1, e: '+1 физ' }, le: { n: 'Кристалл-линза', cap: 2, g: 1, m: 1, e: '+1 маг' }, sp: { n: 'Пружинные сочленения', cap: 1, g: 1, a: 1, e: '+1 ловк' }, rg: { n: 'Манипулятор-удлинитель', cap: 1, g: 1, r: 1, e: '+1 дальность' }, tk: { n: 'Запасной бак', cap: 1, g: 1, hp:3,e:'+3 HP' }, ar:{n:'Бронеплита',cap:3,g:2,hp:4,e:'+4 HP'},dr:{n:'Пневмобур',cap:2,g:2,act:1,c:4,ef:'drill',e:'АКТИВНЫЙ, цена 4: удар физикой, урон +2'},rp:{n:'Ремонтный модуль',cap:1,g:1,act:1,c:3,ef:'repair',e:'АКТИВНЫЙ, цена 3: +3 HP'},gd:{n:'Щит-генератор',cap:1,g:1,act:1,c:2,ef:'guard',e:'АКТИВНЫЙ, цена 2: защита +2 до конца хода врага'},cr:{n:'Тёмный кристалл',cap:2,g:2,act:1,c:5,ef:'crystal',e:'АКТИВНЫЙ, цена 5: магический удар 4 без защиты'} };
+    const SP = { rep:{n:'Ремонт',g:1,e:'+3 HP сейчас'}, ov: { n: 'Перегрузка', g: 1, p: 1, e: '+1 физ до конца боя' }, fo: { n: 'Фокус', g: 1, m: 1, e: '+1 маг до конца боя' }, lu: { n: 'Смазка', g: 1, a: 1, e: '+1 ловк до конца боя' } };
     const BUILDS = [{ n: 'Силач', s: [3, 1, 1] }, { n: 'Маг', s: [1, 3, 1] }, { n: 'Универсал', s: [2, 2, 1] }];
-    const NM = { start: 'Вход', norm: 'Комната', rest: 'Комната отдыха', cor: 'Коридор', boss: 'Комната босса', loot: 'Комната с добычей', exit: 'Выход с этажа' };
+    const NM = { start: 'Вход', norm: 'Комната', rest: 'Комната отдыха', cor:'Коридор',boss:'Комната босса', loot: 'Комната с добычей', exit: 'Выход с этажа' };
     const D = [[1, 0], [-1, 0], [0, 1], [0, -1]], key = (x, y) => x + ',' + y;
     let G = null, AL = [2, 2, 1];
     function al(i, d) { const n = AL[i] + d; if (n < 0 || n > 3 || AL.reduce((x, y) => x + y, 0) + d > 5) return; AL[i] = n; ui() }
@@ -991,9 +986,9 @@
     { s: 'w-field', t: 'Нажми на соседнюю комнату, чтобы перейти в неё. В новой комнате бросается d6: если выпало больше числа зла комнаты, засады нет.' },
     { s: 'w-log', t: 'Здесь записан каждый бросок: кубик плюс стат нападающего против кубика плюс тот же стат защищающегося. Если сумма нападающего больше, он попал, а урон равен стату его атаки.' },
     { s: 'w-enemy', t: 'Побег решается тем же броском на ловкость. Выиграл на 3 и больше: уходишь в прошлую комнату. Выиграл меньше: остаёшься в комнате вне ближнего боя, но монстры с дальностью 2 стреляют вдогонку. Предмет на дальность даст выстрел в ответ.' },
-    { s: 'w-enemy', t: 'У элитных врагов есть способности. Жёлтая строка в окне «Враг» показывает, что он сделает следующим ходом: например, рыцарь ход заряжает удар, а потом бьёт вдвое сильнее. Заряжающегося врага можно убить или убежать от него.' },
-    { s: 'w-field', t: 'Комната босса: она лежит в нижней части колоды и подписана «БОСС». Босс бьёт первым и ходит по кругу: атака, зарядка топора, сокрушающий удар, пауза. Жёлтая строка в окне «Враг» показывает, что будет дальше. Победа над боссом проходит этаж.' },
-    { s: 'w-hand', t: 'Карты добра стоят очки добра, а их дают за убитых монстров. Монстров из руки можно призвать за очки зла, которые даёт вход в новую комнату. В конце хода рука добирается до 5 карт, а если их больше 5, лишние нужно сбросить.' },
+    { s: 'w-enemy', t: 'В бою каждая сторона бросает два кубика. Твои кубики кладутся в удар статом (один), в побег или в активные предметы. Враг делает то же самое, и его кубики и план видны в жёлтой строке: у элитных врагов и босса есть способности, на которые нужна определённая сумма.' },
+    {s:'w-field',t:'Комната босса: она лежит в нижней части колоды и подписана «БОСС». Босс бьёт первым. Его кубики видны заранее в жёлтой строке: если им хватает суммы на «Сокрушающий удар», он ударит им. Победа над боссом проходит этаж.'},
+{s:'w-hand',t: 'Карты добра стоят очки добра, а их дают за убитых монстров. Монстров из руки можно призвать за очки зла, которые даёт вход в новую комнату. В конце хода рука добирается до 5 карт, а если их больше 5, лишние нужно сбросить.' },
     { s: 'w-items', t: 'Предметы занимают груз (всего 3) и дают постоянные бонусы. Снятый предмет уходит в сброс. Цель этажа: найти выход, он лежит в нижней части колоды. Комнаты в колоде конечны: если они закончатся до выхода, ты проиграешь.' },
     { s: 'w-field', t: 'Коридоры соединяются только концами: прямой слева и справа, угловой под прямым углом. R поворачивает их. В коридоре нет засады, но в коридоре с ловушкой голем может получить урон.' },
     { s: 'w-field', t: 'Управление с клавиатуры: цифры 1–5 играют карты, Q, W, E бьют физикой, магией и убегают, стрелки или WASD ходят и выбирают клетку, Enter ставит комнату, R поворачивает, Пробел завершает ход.' }];
@@ -1001,18 +996,18 @@
     function tn(sk) { if (sk || T.i + 1 >= TS.length) { T.on = 0; try { localStorage.setItem('gt', '1') } catch (e) { } } else T.i++; ui() }
     const eff = k => Math.max(0, G.s[k] + G.tmp[k] + G.eq.reduce((x, i) => x + (i[k] || 0), 0));
     const rng = () => 1 + G.eq.reduce((x, i) => x + (i.r || 0), 0);
-    const cap = () => G.eq.reduce((x, i) => x + i.cap, 0);
+    const cap=()=>G.eq.concat(G.act).reduce((x,i)=>x+i.cap,0);
     const rs = () => { if (!G.evil.length && G.eDis.length) { G.evil = sh(G.eDis); G.eDis = [] } };
-    const PIC = { gob: 'Goblin.png', arb: 'Cross-Goblin.png', ske: 'Skeleton.png', spe: 'S-Skeleton.png', zom: 'Zombie.png', shd: 'S-zombie.png', kn: 'Skeleton-Warior.png', mg: 'D-mage.png', sl: 'Slime.png', bs: 'Boss.png' };
-    const pic = (k, z) => PIC[k] ? `<img class="pic" src="img/${PIC[k]}" alt="" width="${64 * z}" height="${64 * z}" onerror="this.style.display='none'">` : '';
-    const lab = rm => rm.t === 'boss' ? 'БОСС' : rm.t === 'cor' ? gl(rm.dirs) + (rm.trap ? ' Ловушка' : ' Коридор') : rm.t === 'start' ? 'Вход' : rm.sz === 2 ? (rm.t === 'loot' ? 'Склад' : 'Зал') + ', зло ' + rm.e : rm.t === 'norm' ? 'Зло ' + rm.e : rm.t === 'rest' ? 'Отдых' : rm.t === 'loot' ? 'Лут, зло ' + rm.e : 'Выход';
+    const PIC={gob:'Goblin.png',arb:'Cross-Goblin.png',ske:'Skeleton.png',spe:'S-Skeleton.png',zom:'Zombie.png',shd:'S-zombie.png',kn:'Skeleton-Warior.png',mg:'D-mage.png',sl:'Slime.png',bs:'Boss.png'};
+const pic=(k,z)=>PIC[k]?`<img class="pic" src="img/${PIC[k]}" alt="" width="${64*z}" height="${64*z}" onerror="this.style.display='none'">`:'';
+const lab=rm=>rm.t==='boss'?'БОСС': rm.t === 'cor' ? gl(rm.dirs) + (rm.trap ? ' Ловушка' : ' Коридор') : rm.t === 'start' ? 'Вход' : rm.sz === 2 ? (rm.t === 'loot' ? 'Склад' : 'Зал') + ', зло ' + rm.e : rm.t === 'norm' ? 'Зло ' + rm.e : rm.t === 'rest' ? 'Отдых' : rm.t === 'loot' ? 'Лут, зло ' + rm.e : 'Выход';
     function go(b) {
-      const it = ['pl', 'pl', 'le', 'sp', 'rg', 'tk', 'ar'].map(k => ({ t: 'item', k, ...IT[k] }));
+      const it = ['pl','pl','le','sp','rg','tk','ar','dr','rp','gd','cr'].map(k => ({ t: 'item', k, ...IT[k] }));
       const spl = ['rep', 'rep', 'ov', 'ov', 'fo', 'fo', 'lu', 'lu'].map(k => ({ t: 'spell', k, ...SP[k] }));
       const d = sh([...[1, 1, 1, 2, 2, 2, 3, 3].map(e => ({ t: 'norm', e })), { t: 'rest' }, { t: 'loot', e: 4 }, { t: 'loot', e: 4 }, { t: 'norm', e: 4, sz: 2 }, { t: 'loot', e: 5, sz: 2 }, ...[['str', 0], ['str', 0], ['str', 2], ['cnr', 0], ['cnr', 0], ['cnr', 2]].map(([k, trap]) => ({ t: 'cor', k, trap }))]);
-      d.forEach(x => x.mons = []); d.splice(r(5), 0, { t: 'boss', mons: [{ t: 'mon', k: 'bs', ...MON.bs, mx: MON.bs.hp }] });
-      const ev = []; for (const k in MON) if (!MON[k].boss) for (let i = 0; i < (MON[k].el ? 1 : 2); i++)ev.push({ t: 'mon', k, ...MON[k], mx: MON[k].hp });
-      G = { hp: 8, mx: 8, s: { p: b[0], m: b[1], a: b[2] }, eq: [], tmp: { p: 0, m: 0, a: 0 }, gp: 2, ep: 0, ap: 2, good: sh([...it, ...spl]), evil: sh(ev), eDis: [], gDis: [], dun: d, map: { '0,0': { t: 'start', e: 0, vis: 1, mons: [], cells: [[0, 0]] } }, pos: [0, 0], prev: [0, 0], pend: null, hand: [], B: null, log: [], over: null, turn: 1 };
+      d.forEach(x => x.mons = []); d.splice(r(5), 0, {t:'boss',mons:[{t:'mon',k:'bs',...MON.bs,mx:MON.bs.hp}]});
+      const ev=[];for(const k in MON)if(!MON[k].boss) for (let i = 0; i < (MON[k].el ? 1 : 2); i++)ev.push({ t: 'mon', k, ...MON[k], mx: MON[k].hp });
+      G = { hp:12,mx:12,s: { p: b[0], m: b[1], a: b[2] }, eq:[],act:[],tmp: { p: 0, m: 0, a: 0 }, gp: 2, ep: 0, ap: 2, good: sh([...it, ...spl]), evil: sh(ev), eDis: [], gDis: [], dun: d, map: { '0,0': { t: 'start', e: 0, vis: 1, mons: [], cells: [[0, 0]] } }, pos: [0, 0], prev: [0, 0], pend: null, hand: [], B: null, log: [], over: null, turn: 1 };
       drawUp(); newTurn(); ui()
     }
     function newTurn() { G.ap = 2; G.ca = null; if (!G.dun.length) { G.over = 'lose'; return } G.pend = G.dun.pop(); L(`Ход ${G.turn}. Вытянута комната: ${G.pend.sz === 2 ? 'большая, на 2 клетки, ' : ''}${NM[G.pend.t].toLowerCase()}${G.pend.e ? `, зло ${G.pend.e}` : ''}. Выбери клетку.`); if (G.dun.length <= 3) L(`Осталось комнат: ${G.dun.length}. Когда они кончатся, а выход не найден, ты проиграешь.`, 'bad') }
@@ -1053,10 +1048,10 @@
       if (c === 'Escape' && T.on) tn(1);
       else if (!G) { if (c === 'Enter' && AL.reduce((x, y) => x + y, 0) == 5) go(AL); else used = false }
       else if (G.over) { if (c === 'Enter') { G = null; ui() } else used = false }
-      else if (num) { const i = +num[1] - 1; if (i < G.hand.length && !G.B) { if (G.disc) drop(i); else if (G.hand[i].t === 'mon') summon(i); else play(i) } }
-      else if (G.B && c === 'KeyQ') act('p'); else if (G.B && c === 'KeyW') act('m'); else if (G.B && c === 'KeyE') act('a');
+      else if (num) { const i = +num[1] - 1; if(G.B){if(i<2)pickDie(i)}else if(i<G.hand.length){ if (G.disc) drop(i); else if (G.hand[i].t === 'mon') summon(i); else play(i) } }
+      else if(G.B&&c==='KeyQ')pAtk('p'); else if(G.B&&c==='KeyW')pAtk('m'); else if(G.B&&c==='KeyE')pFlee();else if(G.B&&c==='KeyA')pItem(0);else if(G.B&&c==='KeyS')pItem(1);
       else if (c === 'KeyR') rot();
-      else if (c === 'Space') { if (G.disc) done(); else endTurn() }
+      else if (c === 'Space') { if(G.B)endP();else if(G.disc)done();else endTurn() }
       else if (c === 'Enter') { if (G.pend) { const C = cands(), a = C.find(q => G.ca && q[0] == G.ca[0] && q[1] == G.ca[1]) || C[0]; if (a) place(a[0], a[1]) } else used = false }
       else if (dir) { if (G.pend) cmove(dir[0], dir[1]); else if (!G.B && !G.disc) mdir(dir[0], dir[1]) }
       else used = false;
@@ -1072,13 +1067,13 @@
       }
       return out
     }
-    function clear(rm) { if (rm.t === 'boss') { G.over = 'win'; L('Босс побеждён! Этаж пройден.', 'ok'); return } if (rm.t === 'loot' && !rm.lt) { rm.lt = 1; const got = []; for (let i = 0; i < (rm.sz === 2 ? 3 : 2) && G.good.length; i++) { const c = G.good.pop(); G.hand.push(c); got.push(c.n) } L('Добыча: ' + (got.join(', ') || 'ничего, колода добра пуста') + '.') } }
+    function clear(rm){if(rm.t==='boss'){G.over='win';L('Босс побеждён! Этаж пройден.','ok');return} if (rm.t === 'loot' && !rm.lt) { rm.lt = 1; const got = []; for (let i = 0; i < (rm.sz === 2 ? 3 : 2) && G.good.length; i++) { const c = G.good.pop(); G.hand.push(c); got.push(c.n) } L('Добыча: ' + (got.join(', ') || 'ничего, колода добра пуста') + '.') } }
     function move(x, y) {
       if (G.B || G.pend || G.ap < 1 || G.over) return; const rm = G.map[key(x, y)]; if (!rm || !canGo(x, y)) return;
       if (typeof window !== 'undefined') { if (Date.now() - (G.mv || 0) < 450) return; G.mv = Date.now() }
       G.ap--; { const dx = x - G.pos[0]; if (dx) G.face = dx > 0 ? 'r' : 'l' } G.mvfx = { f: [...G.pos] }; G.prev = G.pos; G.pos = [x, y]; const first = !rm.vis; rm.vis = 1;
-      if (rm.t === 'exit') { G.over = 'win'; return ui() } if (rm.t === 'boss') { if (!rm.mons.length) { G.over = 'win'; return ui() } L(first ? 'Комната босса. ' + rm.mons[0].n + ' ждёт и нападает первым.' : 'Босс снова нападает.', 'bad'); G.B = { rm, mons: rm.mons, amb: 1 }; mTurn(); return ui() }
-      if (rm.t === 'rest') { if (first) { G.hp = Math.min(G.mx, G.hp + 3); L('Комната отдыха: +3 HP.', 'ok'); FX('heal', 3) } else L('Комната отдыха уже использована.'); return ui() }
+      if(rm.t==='exit'){G.over='win';return ui()}if(rm.t==='boss'){if(!rm.mons.length){G.over='win';return ui()}L(first?'Комната босса. '+rm.mons[0].n+' ждёт и нападает первым.':'Босс снова нападает.','bad');G.B={rm,mons:rm.mons,amb:1};mTurn();return ui()}
+      if (rm.t === 'rest') { if (first) { G.hp=Math.min(G.mx,G.hp+4);L('Комната отдыха: +4 HP.','ok');FX('heal',4) } else L('Комната отдыха уже использована.'); return ui() }
       if (rm.t === 'cor') { if (first) { L(rm.trap ? 'Коридор с ловушкой.' : 'Коридор: засады нет, проверка не нужна.', 'ok'); if (rm.trap && typeof trap === 'function') trap(rm) } return ui() }
       if (first) { G.ep += rm.e; L(`Новая комната (зло ${rm.e}): +${rm.e} очк. зла.`) }
       if (rm.mons.length) { L('Оставшиеся монстры нападают.'); G.B = { rm, mons: rm.mons, amb: 1 }; mTurn(); return ui() }
@@ -1109,65 +1104,60 @@
       setTimeout(ui, DIE_MS);
     }
 
-    function intent(m) {
-      if (m.ab === 'boss') { const ph = m.ph || 0; return ph === 0 ? 'Следующий ход: обычная атака' : ph === 1 ? 'Следующий ход: заносит топор' : ph === 2 ? 'Следующий ход: СОКРУШАЮЩИЙ УДАР (урон 4, уклонение ловкостью)!' : 'Следующий ход: пауза, топор застрял. Бей!' }
-      if (m.ab === 'axe' || m.ab === 'sphere') {
-        const n = m.ab === 'axe' ? 'Рубящий удар (урон ×2)' : 'Тёмная сфера (урон 3, уклонение ловкостью)';
-        if (m.ch) return 'Следующий ход: ' + n + '!'; if (!m.cc) return 'Следующий ход: заряжает «' + n.split(' (')[0] + '»'; return `Следующий ход: обычная атака (до зарядки ещё ${m.cc})`
-      }
-      return m.ab === 'rust' ? 'Каждое попадание: ржавчина, физ −1 до конца боя' : 'Следующий ход: обычная атака'
-    }
-    function mTurn() {
-      const m = G.B.mons[0], at = m.at || 'p';
-      if (m.ab === 'boss') {
-        const ph = m.ph || 0; m.ph = (ph + 1) % 4;
-        if (ph === 1) { L(`${m.n} заносит топор.`, 'bad', 'Следующим ходом будет Сокрушающий удар. Убей его, уйди или готовься.'); return }
-        if (ph === 3) { L(`${m.n}: топор застрял, пауза.`, 'ok', 'Босс пропускает ход. Бей!'); return }
-        if (ph === 2) {
-          const x = d6(), y = d6(), as = m.p + 1, df = eff('a'), ok = x + as > y + df, n = G.B.n = (G.B.n || 0) + 1; G.last = { who: m.n, x, as, y, df, ok };
-          L(`${m.n}: Сокрушающий удар ` + (ok ? 'попал, урон 4' : 'мимо'), ok ? 'bad' : 'miss', `${n}. Ловк (уклонение) ${x}+${as}=${x + as}, защита ${y}+${df}=${y + df}.`); if (ok) hurt(4); return
-        }
-      }
-      if (m.ab === 'axe' || m.ab === 'sphere') {
-        const big = m.ab === 'axe', nm = big ? 'Рубящий удар' : 'Тёмная сфера';
-        if (m.ch) {
-          m.ch = 0; m.cc = m.cd; const x = d6(), y = d6(), st = big ? 2 * m.p : 3, as = big ? m.p : m.m + 1, df = big ? eff('p') : eff('a'), ok = x + as > y + df, n = G.B.n = (G.B.n || 0) + 1;
-          G.last = { who: m.n, x, as, y, df, ok };
-          L(`${m.n}: ${nm} ` + (ok ? `попала, урон ${st}` : 'мимо'), ok ? 'bad' : 'miss', `${n}. ${big ? 'Физ' : 'Ловк (уклонение)'} ${x}+${as}=${x + as}, защита ${y}+${df}=${y + df}.`);
-          if (ok) hurt(st); return
-        }
-        if (!m.cc) { m.ch = 1; L(`${m.n} заряжает: ${nm}.`, 'bad', 'Следующим ходом он ударит сильнее. Убей его или уйди.'); return }
-        m.cc--
-      }
-      const x = d6(), y = d6(), dm = eff(at), ok = x + m[at] > y + dm;
-      LR(m.n, at, x, m[at], y, dm, ok, m[at]);
-      if (ok) { hurt(m[at]); if (m.ab === 'rust') { G.tmp.p = Math.max(-3, G.tmp.p - 1); L('Ржавчина: физ −1 до конца боя.', 'bad') } }
-    }
-    function act(k) {
-      const B = G.B; if (!B || G.over) return; const m = B.mons[0], x = d6(), y = d6();
-      if (k === 'a') {
-        const mg = x + eff('a') - y - m.a, ok = mg > 0; LE(x, eff('a'), y, m.a, ok);
-        if (ok) {
-          G.tmp = { p: 0, m: 0, a: 0 }; G.B = null;
-          if (!B.amb) { G.evil.unshift(...B.mons.map(c => (c.hp = c.mx, c.ch = 0, c.cc = 0, c))); L('Призванный монстр вернулся в логово.') }
-          else if (mg >= 3) { { const dx = G.prev[0] - G.pos[0]; if (dx) G.face = dx > 0 ? 'r' : 'l' } G.mvfx = { f: [...G.pos] }; G.pos = G.prev; L('Побег с большим отрывом: голем ушёл в прошлую комнату. Монстры остались в комнате с прежним HP.', 'ok') }
-          else { L('Побег с малым отрывом (меньше 3): голем вырвался из ближнего боя, но остался в комнате.', 'ok'); shots(B) }
-          return ui()
-        }
-      }
-      else {
-        const df = m[k] + (k === 'p' && m.sh ? 1 : 0), dm = eff(k), ok = x + dm > y + df;
-        LR('Голем', k, x, dm, y, df, ok, dm);
-        if (ok) {
-          FX('eh', dm); m.hp -= dm; if (m.boss && typeof enrage === 'function') enrage(m); if (m.hp <= 0) {
-            G.gp += m.c; L(`${m.n} разрушен: +${m.c} очк. добра.`); B.mons.shift(); m.hp = m.mx; m.ch = 0; m.cc = 0; if (!m.boss) G.eDis.push(m);
-            if (!B.mons.length) { G.tmp = { p: 0, m: 0, a: 0 }; G.B = null; L('Бой выигран.'); if (B.amb) clear(B.rm); return ui() }
-          }
-        }
-      }
-      mTurn(); ui()
-    }
-    function shots(B) {
+    function roll2(){return[d6(),d6()]}
+function mPlan(m,d){const h=(m.hand||[])[0];
+ if(h){const one=[0,1].filter(i=>d[i]>=h.c);
+  if(one.length){const i=one.sort((x,y)=>d[x]-d[y])[0];return{ab:h,use:[i],rest:[1-i]}}
+  if(d[0]+d[1]>=h.c)return{ab:h,use:[0,1],rest:[]}}
+ return{ab:null,use:[],rest:[d[0]>=d[1]?0:1]}}
+function intent(m){const B=G.B;if(!B||!B.ed)return'';const d=B.ed,p=mPlan(m,d),t=`[${d[0]}] [${d[1]}]`;
+ if(p.ab)return`Кубики врага ${t}: «${p.ab.n}» (сумма ${p.use.map(i=>d[i]).reduce((x,y)=>x+y,0)} при цене ${p.ab.c}), урон ${p.ab.dmg}${p.rest.length?`; оставшийся кубик [${d[p.rest[0]]}] идёт в обычную атаку`:''}!`;
+ return`Кубики врага ${t}: обычная атака кубиком ${d[p.rest[0]]}`+(m.hand&&m.hand.length?` (на «${m.hand[0].n}» не хватает, цена ${m.hand[0].c})`:'')}
+function binit(){const B=G.B;if(!B||B.init)return;B.init=1;B.ed=roll2();if(B.amb)mAct();if(G.B)pStart()}
+function mTurn(){binit()}
+function pStart(){const B=G.B;B.pd=roll2();B.pu=[0,0];B.sel=[];B.sa=0;B.iu=[]}
+function mAct(){const B=G.B,m=B.mons[0],d=B.ed,p=mPlan(m,d),at=m.at||'p',gd=B.guard||0;B.guard=0;
+ if(p.ab){const h=p.ab,x=Math.max(...p.use.map(i=>d[i])),dodge=h.id!=='axe',as=h.id==='axe'?m.p:h.id==='sphere'?m.m+1:m.p+1,df=(dodge?eff('a'):eff('p'))+gd,y=d6(),ok=x+as>y+df,n=B.n=(B.n||0)+1;
+  G.last={who:m.n,x,as,y,df,ok};
+  L(`${m.n}: «${h.n}» `+(ok?`попала, урон ${h.dmg}`:'мимо'),ok?'bad':'miss',`${n}. ${dodge?'Ловк (уклонение)':'Физ'} ${x}+${as}=${x+as}, защита ${y}+${df}=${y+df}.`);
+  if(ok)hurt(h.dmg)}
+ for(const i of p.rest){if(G.over)break;const x=d[i],y=d6(),dm=eff(at)+gd,ok=x+m[at]>y+dm;LR(m.n,at,x,m[at],y,dm,ok,m[at]);
+  if(ok){hurt(m[at]);if(m.ab==='rust'){G.tmp.p=Math.max(-3,G.tmp.p-1);L('Ржавчина: физ −1 до конца боя.','bad')}}}
+ B.ed=roll2()}
+function hitM(m,d){const B=G.B;FX('eh',d);m.hp-=d;if(m.boss&&m.hp>0&&typeof enrage==='function')enrage(m);
+ if(m.hp<=0){G.gp+=m.c;L(`${m.n} разрушен: +${m.c} очк. добра.`);B.mons.shift();m.hp=m.mx;if(!m.boss)G.eDis.push(m);
+  if(!B.mons.length){G.tmp={p:0,m:0,a:0};G.B=null;L('Бой выигран.');if(B.amb)clear(B.rm);return}
+  B.ed=roll2()}}
+function pickDie(i){const B=G.B;if(!B||G.over||B.pu[i])return;const k=B.sel.indexOf(i);if(k>=0)B.sel.splice(k,1);else{if(B.sel.length>=2)B.sel.shift();B.sel.push(i)}ui()}
+function need1(){const B=G.B,un=[0,1].filter(i=>!B.pu[i]);if(!un.length)return null;const sl=B.sel.filter(i=>!B.pu[i]);
+ if(sl.length>1){L('Для удара или побега нужен один кубик: выбери один.','bad');ui();return null}
+ return sl.length?sl[0]:un.sort((x,y)=>B.pd[y]-B.pd[x])[0]}
+function afterP(){if(G.over||!G.B)return ui();const B=G.B;if(B.pu[0]&&B.pu[1])return endP();ui()}
+function endP(){const B=G.B;if(!B||G.over)return;mAct();if(G.over||!G.B)return ui();pStart();ui()}
+function pAtk(k){const B=G.B;if(!B||G.over||B.sa)return;const i=need1();if(i==null)return;const x=B.pd[i];B.pu[i]=1;B.sel=[];B.sa=1;
+ const m=B.mons[0],df=m[k]+(k==='p'&&m.sh?1:0),y=d6(),dm=eff(k),ok=x+dm>y+df;LR('Голем',k,x,dm,y,df,ok,dm);if(ok)hitM(m,dm);afterP()}
+function pFlee(){const B=G.B;if(!B||G.over)return;const i=need1();if(i==null)return;const x=B.pd[i];B.pu[i]=1;B.sel=[];
+ const m=B.mons[0],y=d6(),mg=x+eff('a')-y-m.a,ok=mg>0;LE(x,eff('a'),y,m.a,ok);
+ if(ok){G.tmp={p:0,m:0,a:0};G.B=null;
+  if(!B.amb){G.evil.unshift(...B.mons.map(c=>(c.hp=c.mx,c)));L('Призванный монстр вернулся в логово.')}
+  else if(mg>=3){{const dx=G.prev[0]-G.pos[0];if(dx)G.face=dx>0?'r':'l'}G.mvfx={f:[...G.pos]};G.pos=G.prev;L('Побег с большим отрывом: голем ушёл в прошлую комнату. Монстры остались в комнате с прежним HP.','ok')}
+  else{L('Побег с малым отрывом (меньше 3): голем вырвался из ближнего боя, но остался в комнате.','ok');shots(B)}
+  return ui()}
+ afterP()}
+function itemFx(it,x){const B=G.B,m=B.mons[0];
+ if(it.ef==='drill'){const y=d6(),a=eff('p'),df=m.p+(m.sh?1:0),ok=x+a>y+df,dm=a+2;G.last={who:'Голем',x,as:a,y,df,ok};
+  L(`${it.n}: `+(ok?`попал, урон ${dm}`:'мимо'),ok?'hit':'miss',`Физ ${x}+${a}=${x+a}, защита ${y}+${df}=${y+df}. Урон = стат + 2.`);if(ok)hitM(m,dm)}
+ else if(it.ef==='repair'){G.hp=Math.min(G.mx,G.hp+3);FX('heal',3);L(`${it.n}: +3 HP.`,'ok')}
+ else if(it.ef==='guard'){B.guard=(B.guard||0)+2;L(`${it.n}: защита +2 до конца следующего хода врага.`,'ok')}
+ else if(it.ef==='crystal'){L(`${it.n}: урон 4, защита врага не бросается.`,'hit');hitM(m,4)}}
+function pItem(j){const B=G.B;if(!B||G.over)return;const it=G.act[j];if(!it||B.iu.includes(j))return;
+ const un=[0,1].filter(i=>!B.pu[i]);let idx=B.sel.filter(i=>!B.pu[i]);
+ if(!idx.length){const one=un.filter(i=>B.pd[i]>=it.c).sort((x,y)=>B.pd[x]-B.pd[y]);if(one.length)idx=[one[0]];else if(un.length===2&&B.pd[0]+B.pd[1]>=it.c)idx=un}
+ const sum=idx.reduce((t,i)=>t+B.pd[i],0);
+ if(!idx.length||sum<it.c){L(`Не хватает кубиков для «${it.n}»: цена ${it.c}.`,'bad');return ui()}
+ idx.forEach(i=>B.pu[i]=1);B.sel=[];B.iu.push(j);itemFx(it,Math.max(...idx.map(i=>B.pd[i])));afterP()}
+function act(k){if(k==='a')pFlee();else pAtk(k)}
+function shots(B) {
       for (const m of B.mons) {
         if (m.r < 2 || G.over) continue; const at = m.at || 'p', x = d6(), y = d6(), dm = eff(at), ok = x + m[at] > y + dm;
         L(`${m.n} стреляет вдогонку: ` + (ok ? `попал, урон ${m[at]}.` : 'мимо.'), ok ? 'bad' : 'miss', `${NS[at]} ${x}+${m[at]}=${x + m[at]} против ${y}+${dm}=${y + dm}.`);
@@ -1176,17 +1166,18 @@
       if (rng() >= 2 && !G.over && B.mons.length) {
         const f = B.mons[0], k = (eff('m') - f.m > eff('p') - f.p) ? 'm' : 'p', dm = eff(k), df = f[k] + (k === 'p' && f.sh ? 1 : 0), x = d6(), y = d6(), ok = x + dm > y + df;
         L('Твой выстрел вдогонку: ' + (ok ? `попал, урон ${dm}.` : 'мимо.'), ok ? 'hit' : 'miss', `${NS[k]} ${x}+${dm}=${x + dm} против ${y}+${df}=${y + df}.`);
-        if (ok) { FX('eh', dm); f.hp -= dm; if (f.boss && typeof enrage === 'function') enrage(f); if (f.hp <= 0) { G.gp += f.c; L(`${f.n} разрушен: +${f.c} очк. добра.`); B.mons.shift(); f.hp = f.mx; f.ch = 0; f.cc = 0; if (!f.boss) G.eDis.push(f); if (f.boss && !B.mons.length) { G.over = 'win'; L('Босс побеждён! Этаж пройден.', 'ok') } } }
+        if (ok) { FX('eh',dm);f.hp-=dm;if(f.boss&&typeof enrage==='function')enrage(f); if (f.hp <= 0) { G.gp += f.c; L(`${f.n} разрушен: +${f.c} очк. добра.`); B.mons.shift();f.hp=f.mx;f.ch=0;f.cc=0;if(!f.boss)G.eDis.push(f);if(f.boss&&!B.mons.length){G.over='win';L('Босс побеждён! Этаж пройден.','ok')} } }
       }
     }
     function play(i) {
       if (G.B || G.over || G.pend || G.ap < 1) { L('Сейчас карту разыграть нельзя: нужно действие, и не в бою.'); return ui() }
       const c = G.hand[i]; if (G.gp < c.g) { L(`Не хватает очков добра: нужно ${c.g}.`); return ui() }
-      if (c.t === 'item') { if (cap() + c.cap > 3) { L('Не хватает груза. Сними предмет.'); return ui() } G.eq.push(c); if (c.hp) { G.mx += c.hp; G.hp += c.hp } L('Установлено: ' + c.n + '.') }
-      else { if (c.k === 'rep') { G.hp = Math.min(G.mx, G.hp + 2); FX('heal', 2) } else for (const k of 'pma') G.tmp[k] += c[k] || 0; G.gDis.push(c); L('Заклинание: ' + c.n + '.') }
+      if (c.t === 'item') { if (cap() + c.cap > 3) { L('Не хватает груза. Сними предмет.'); return ui() } if(c.act){if(G.act.length>=2){L('Активная рука заполнена: максимум 2 предмета.');return ui()}G.act.push(c);L('В активную руку: '+c.n+'.')}else G.eq.push(c); if (c.hp) { G.mx += c.hp; G.hp += c.hp } if(!c.act)L('Установлено: '+c.n+'.') }
+      else { if (c.k === 'rep') { G.hp=Math.min(G.mx,G.hp+3);FX('heal',3) } else for (const k of 'pma') G.tmp[k] += c[k] || 0; G.gDis.push(c); L('Заклинание: ' + c.n + '.') }
       G.gp -= c.g; G.ap--; G.hand.splice(i, 1); ui()
     }
-    function unq(j) { if (G.B || G.over) return; const c = G.eq.splice(j, 1)[0]; if (c.hp) { G.mx -= c.hp; G.hp = Math.min(G.hp, G.mx) } G.gDis.push(c); L(c.n + ' снят и отправлен в сброс.'); ui() }
+    function unqa(j){if(G.B||G.over)return;const c=G.act.splice(j,1)[0];G.gDis.push(c);L(c.n+' снят из активной руки и отправлен в сброс.');ui()}
+function unq(j){ if (G.B || G.over) return; const c = G.eq.splice(j, 1)[0]; if (c.hp) { G.mx -= c.hp; G.hp = Math.min(G.hp, G.mx) } G.gDis.push(c); L(c.n + ' снят и отправлен в сброс.'); ui() }
     function endTurn() {
       if (G.B || G.pend || G.over || G.disc) return;
       if (G.hand.length <= 5) return fin();
@@ -1206,7 +1197,7 @@
       const f = (id, l) => { document.getElementById(id).innerHTML = l.map(([v, n]) => `<option value="${v}">${n}</option>`).join('') };
       f('dm', Object.keys(MON).map(k => [k, MON[k].n + (MON[k].el ? ' (элита)' : '')]));
       f('dc', [...Object.keys(IT).map(k => ['i:' + k, 'Предмет: ' + IT[k].n]), ...Object.keys(SP).map(k => ['s:' + k, 'Заклинание: ' + SP[k].n])]);
-      f('dr', [['exit', 'Выход'], ['boss', 'Комната босса'], ['rest', 'Комната отдыха'], ['loot', 'Комната с добычей'], ['hall', 'Большой зал'], ['str', 'Прямой коридор'], ['strt', 'Прямой коридор с ловушкой'], ['cnr', 'Угловой коридор'], ['cnrt', 'Угловой коридор с ловушкой'], ['norm1', 'Комната, зло 1'], ['norm3', 'Комната, зло 3']])
+      f('dr', [['exit','Выход'],['boss','Комната босса'], ['rest', 'Комната отдыха'], ['loot', 'Комната с добычей'], ['hall', 'Большой зал'], ['str', 'Прямой коридор'], ['strt', 'Прямой коридор с ловушкой'], ['cnr', 'Угловой коридор'], ['cnrt', 'Угловой коридор с ловушкой'], ['norm1', 'Комната, зло 1'], ['norm3', 'Комната, зло 3']])
     }
     function dbgMon(k) {
       if (!G || G.over) return; k = k || document.getElementById('dm').value; const m = { t: 'mon', k, ...MON[k], mx: MON[k].hp }, rm = G.map[key(...G.pos)];
@@ -1215,14 +1206,14 @@
     function dbgCard(v) { if (!G || G.over) return; v = v || document.getElementById('dc').value; const [t, k] = v.split(':'); G.hand.push(t === 'i' ? { t: 'item', k, ...IT[k] } : { t: 'spell', k, ...SP[k] }); L('Отладка: карта добавлена в руку.'); ui() }
     function dbgRoom(v) {
       if (!G || G.over) return; v = v || document.getElementById('dr').value;
-      const R = { exit: { t: 'exit' }, boss: { t: 'boss' }, rest: { t: 'rest' }, loot: { t: 'loot', e: 4 }, hall: { t: 'norm', e: 4, sz: 2 }, str: { t: 'cor', k: 'str', trap: 0 }, strt: { t: 'cor', k: 'str', trap: 2 }, cnr: { t: 'cor', k: 'cnr', trap: 0 }, cnrt: { t: 'cor', k: 'cnr', trap: 2 }, norm1: { t: 'norm', e: 1 }, norm3: { t: 'norm', e: 3 } }[v];
-      if (G.pend) G.dun.push(G.pend); G.pend = { ...R, mons: R.t === 'boss' ? [{ t: 'mon', k: 'bs', ...MON.bs, mx: MON.bs.hp }] : [] }; G.ca = null; L('Отладка: следующая комната «' + v + '».'); ui()
+      const R = { exit:{t:'exit'},boss:{t:'boss'}, rest: { t: 'rest' }, loot: { t: 'loot', e: 4 }, hall: { t: 'norm', e: 4, sz: 2 }, str: { t: 'cor', k: 'str', trap: 0 }, strt: { t: 'cor', k: 'str', trap: 2 }, cnr: { t: 'cor', k: 'cnr', trap: 0 }, cnrt: { t: 'cor', k: 'cnr', trap: 2 }, norm1: { t: 'norm', e: 1 }, norm3: { t: 'norm', e: 3 } }[v];
+      if (G.pend) G.dun.push(G.pend); G.pend={...R,mons:R.t==='boss'?[{t:'mon',k:'bs',...MON.bs,mx:MON.bs.hp}]:[]}; G.ca = null; L('Отладка: следующая комната «' + v + '».'); ui()
     }
     function dbgState() {
       if (!G) return; const o = { hp: G.hp, mx: G.mx, gp: G.gp, ep: G.ep, ap: G.ap, turn: G.turn, pos: G.pos, hand: G.hand.map(c => c.n), eq: G.eq.map(c => c.n), good: G.good.length, evil: G.evil.length, dun: G.dun.length, tmp: G.tmp };
       document.getElementById('dst').textContent = JSON.stringify(o, null, 1)
     }
-    function ui() {
+    function ui(){if(G&&G.B&&!G.B.init)binit();
       const A = document.getElementById('app');
       const ti = document.getElementById('ttl');
       ti.className = 'warn-sign ' + (!G ? 'st' : G.over === 'lose' ? 'lose' : G.over === 'win' ? 'win' : 'play');
@@ -1232,7 +1223,7 @@
           rows = [['Физ', 'Бьёшь физикой и защищаешься от ударов монстров (пока все они бьют физикой).', 'Монстры бьют по тебе физикой, защита будет слабой.'],
           ['Маг', 'Бьёшь магией. Защиты не даёт: монстры пока бьют только физикой.', 'Магические удары почти всегда будут мимо.'],
           ['Ловк', 'Нужна для побега. Ударов ловкостью нет.', 'Побег почти невозможен.']];
-        A.innerHTML = `<div class="box"><h2>Распредели 5 очков голема</h2><p class="mut">Максимум 3 в одном стате. HP 8, груз 3, 2 действия за ход.</p>${rows.map((r, i) => `<div class="al"><div><b>${r[0]}</b><br><small class="mut">${r[1]}</small>${AL[i] == 0 ? `<br><small class="warn">Ноль: ${r[2]}</small>` : ''}</div><div class="alc"><button onclick="al(${i},-1)" ${AL[i] <= 0 ? 'disabled' : ''} aria-label="Меньше">−</button><span class="alv">${AL[i]}</span><button onclick="al(${i},1)" ${AL[i] >= 3 || left <= 0 ? 'disabled' : ''} aria-label="Больше">+</button></div></div>`).join('')}<p><b>Осталось очков: ${left}</b></p><p><button onclick="go(AL)" ${left ? 'disabled' : ''}>Начать игру</button></p><p class="mut">Быстрый выбор:</p><div class="cards">${BUILDS.map((b, i) => `<button class="card" onclick="pre(${i})"><b>${b.n}</b>физ ${b.s[0]}, маг ${b.s[1]}, ловк ${b.s[2]}</button>`).join('')}</div></div>`; return
+        A.innerHTML = `<div class="box"><h2>Распредели 5 очков голема</h2><p class="mut">Максимум 3 в одном стате. HP 12, груз 3, 2 действия за ход.</p>${rows.map((r, i) => `<div class="al"><div><b>${r[0]}</b><br><small class="mut">${r[1]}</small>${AL[i] == 0 ? `<br><small class="warn">Ноль: ${r[2]}</small>` : ''}</div><div class="alc"><button onclick="al(${i},-1)" ${AL[i] <= 0 ? 'disabled' : ''} aria-label="Меньше">−</button><span class="alv">${AL[i]}</span><button onclick="al(${i},1)" ${AL[i] >= 3 || left <= 0 ? 'disabled' : ''} aria-label="Больше">+</button></div></div>`).join('')}<p><b>Осталось очков: ${left}</b></p><p><button onclick="go(AL)" ${left ? 'disabled' : ''}>Начать игру</button></p><p class="mut">Быстрый выбор:</p><div class="cards">${BUILDS.map((b, i) => `<button class="card" onclick="pre(${i})"><b>${b.n}</b>физ ${b.s[0]}, маг ${b.s[1]}, ловк ${b.s[2]}</button>`).join('')}</div></div>`; return
       }
       const lg = '<ul class="lg">' + G.log.slice(0, 12).map(e => `<li class="${e.c}"><b>${e.a}</b>${e.b ? `<br><small>${e.b}</small>` : ''}</li>`).join('') + '</ul>';
       if (G.over && (!G.dead || Date.now() - G.dead >= DIE_MS)) { A.innerHTML = `<div class="box"><p><b>${G.over === 'win' ? 'Этаж пройден.' : G.hp <= 0 ? 'Голем разрушен.' : 'Колода подземелья закончилась, выход не найден.'}</b></p><p class="mut">Ходов: ${G.turn}. Осталось карт добра: ${G.good.length}.</p>${G.over === 'lose' && G.hp > 0 ? '<p>Комнаты выкладываются по одной за ход, поэтому каждый переход тоже расходует колоду. Если они кончились, а выхода нет, этаж проигран.</p>' : ''}<button onclick="G=null;ui()">Начать заново</button></div>${lg}`; return }
@@ -1259,12 +1250,12 @@
       const fG = fx ? (fx.gh ? fl('-' + fx.gh) : '') + (fx.heal ? fl('+' + fx.heal, 'g') : '') : '', fE = fx && fx.eh ? fl('-' + fx.eh) : '';
       const tu = T.on ? `<div class="box tut"><p class="mut">Обучение, шаг ${T.i + 1} из ${TS.length}</p><p>${TS[T.i].t}</p><button onclick="tn()">${T.i + 1 < TS.length ? 'Дальше' : 'Играть'}</button> <button onclick="tn(1)">Пропустить</button></div>` : '<p><button onclick="T={on:1,i:0};ui()">Обучение</button></p>';
       let bt = '<p class="mut">Врага нет. Он появится при засаде или призыве.</p>';
-      if (G.B) { const m = G.B.mons, f = m[0]; bt = `${pic(f.k, 3)}<p><b>${f.n}</b>${f.el ? ' <span class="warn">(элита)</span>' : ''}<br>HP ${f.hp}/${f.mx}<br>физ ${f.p}, маг ${f.m}, ловк ${f.a}, дальность ${f.r}${f.sh ? '<br>Щит: +1 к защите от физ.' : ''}</p><p class="intent">${intent(f)}</p>${m.length > 1 ? `<p class="mut">Следом: ${m.slice(1).map(x => x.n).join(', ')}.</p>` : ''}<div class="acts"><button onclick="act('p')">Бить физикой [Q] (${eff('p')})</button><button onclick="act('m')">Бить магией [W] (${eff('m')})</button><button onclick="act('a')">Бежать [E] (${eff('a')})</button></div><p class="mut">Побег: выиграл на 3 и больше, и ты в прошлой комнате. Меньше: остался здесь, но дальнобойные монстры (дальность 2) стреляют вдогонку.</p>` }
-
-      const hand = G.disc ? G.hand.map((c, i) => `<button class="hc" onclick="drop(${i})"><b>[${i + 1}] ${c.n}</b> ${c.t === 'mon' ? 'зло ' + c.c : 'добро ' + c.g}<small>Нажми, чтобы сбросить</small></button>`).join('') : G.hand.map((c, i) => c.t === 'mon' ? `<button class="hc mon" onclick="summon(${i})" ${G.B || G.pend || G.ap < 1 || G.ep < c.c ? 'disabled' : ''}>${pic(c.k, 1)}<b>[${i + 1}] ${c.n}</b> зло ${c.c}<small>Дальность ${c.r}. Призвать и напасть первым</small></button>` : `<button class="hc" onclick="play(${i})" ${G.B || G.pend || G.ap < 1 ? 'disabled' : ''}><b>[${i + 1}] ${c.n}</b> добро ${c.g}${c.cap ? `, груз ${c.cap}` : ''}<small>${c.e}</small></button>`).join('');
-      const eq = G.eq.length ? G.eq.map((c, j) => `<p>${c.n} (${c.e}, груз ${c.cap}) <button onclick="unq(${j})" ${G.B ? 'disabled' : ''}>Снять</button></p>`).join('') : '<p class="mut">Предметов нет.</p>';
-      const hint = G.pend ? `Вытянуто: ${NM[G.pend.t].toLowerCase()}${G.pend.e ? `, зло ${G.pend.e}` : ''}. ${G.pend.sz === 2 ? 'Это большая комната на 2 клетки, R поворачивает её. ' : G.pend.t === 'cor' ? 'Коридор соединяется только концами, R поворачивает его. ' : ''}Нажми «+» (или стрелки и Enter).` : G.B ? 'Идёт бой.' : 'Нажми на соседнюю комнату или стрелки/WASD, чтобы перейти.';
-      A.innerHTML = `${tu}<div class="grid"><section class="box w-hand${hl('w-hand')}"><h2>Рука</h2>${G.disc ? `<p class="warn">Конец хода. Сбрось минимум ${G.need} (сброшено: ${G.dn}). Добро уйдёт в сброс, монстры вернутся в логово. Потом рука добавится до 5 карт.</p><p><button onclick="done()" ${G.dn < G.need && G.hand.length ? 'disabled' : ''}>Готово [Пробел]</button></p>` : ''}${hand || '<p class="mut">Пусто</p>'}</section><section class="box w-char${hl('w-char')}${fx && fx.gh ? ' flash' : ''}"><h2>Карта персонажа</h2><p><b>HP ${G.hp}/${G.mx}</b></p><p>${st}</p><p>Груз ${cap()}/3. Дальность ${rng()}. Добро ${G.gp}, зло ${G.ep}.</p><p><b>Действий: ${G.ap}</b></p><p class="${G.good.length <= 3 ? 'warn' : ''}">Карт добра: ${G.good.length}.</p><p class="${G.dun.length <= 3 ? 'warn' : ''}">Комнат в колоде: ${G.dun.length}${G.dun.length <= 3 ? '. Когда они кончатся, а выход не найден, ты проиграешь.' : ''} <span class="mut">Ход ${G.turn}.</span></p>${fG}</section><section class="box w-items${hl('w-items')}"><h2>Предметы</h2>${eq}</section><section class="box w-enemy${hl('w-enemy')}${fx && fx.eh ? ' shake' : ''}"><h2>Враг</h2>${dc}${bt}${fE}</section><section class="box w-field${hl('w-field')}"><h2>Поле</h2><p class="mut">${hint}</p>${G.pend && (G.pend.sz === 2 || G.pend.t === 'cor') ? `<p><button onclick="rot()">Повернуть [R]</button></p>` : ''}<div class="map" style="grid-template-columns:repeat(${x1 - x0 + 1},64px)">${cells}${sprite}</div><p><button onclick="endTurn()" ${G.B || G.pend || G.disc ? 'disabled' : ''}>Завершить ход [Пробел]</button></p></section><section class="box w-log${hl('w-log')}"><h2>История</h2>${lg}</section></div>`
+      if(G.B){const B=G.B,m=B.mons,f=m[0];
+  bt=`${pic(f.k,3)}<p><b>${f.n}</b>${f.el?' <span class="warn">(элита)</span>':''}<br>HP ${f.hp}/${f.mx}: физ ${f.p}, маг ${f.m}, ловк ${f.a}, дальность ${f.r}${f.sh?'<br>Щит: +1 к защите от физ.':''}${f.ab==='rust'?'<br>Ржавчина: каждое попадание снижает физ голема на 1 до конца боя':''}</p>${f.hand&&f.hand.length?`<p class="mut">Рука врага: ${f.hand.map(h=>`«${h.n}» (цена ${h.c}, урон ${h.dmg})`).join(', ')}</p>`:''}<p class="intent">${intent(f)}</p>${m.length>1?`<p class="mut">Следом: ${m.slice(1).map(x=>x.n).join(', ')}.</p>`:''}<p class="mut">Твои кубики [1] [2] (нажми, чтобы выбрать):</p><div class="dicerow">${[0,1].map(i=>`<button class="die2${B.pu[i]?' used':''}${B.sel.includes(i)?' sel':''}" onclick="pickDie(${i})" ${B.pu[i]?'disabled':''}>${B.pd[i]}</button>`).join('')}</div><div class="acts"><button onclick="pAtk('p')" ${B.sa?'disabled':''}>Бить физикой [Q] (+${eff('p')})</button><button onclick="pAtk('m')" ${B.sa?'disabled':''}>Бить магией [W] (+${eff('m')})</button><button onclick="pFlee()">Бежать [E] (+${eff('a')})</button>${G.act.map((it,j)=>`<button onclick="pItem(${j})" ${B.iu.includes(j)?'disabled':''}>${it.n} [${'AS'[j]}], цена ${it.c}<small>${it.e}</small></button>`).join('')}<button onclick="endP()">Завершить ход [Пробел]</button></div><p class="mut">Кубик идёт в один удар статом, в побег или в предмет. Предмету можно отдать оба кубика, если вместе они дают цену.</p>`}
+ const hand = G.disc ? G.hand.map((c, i) => `<button class="hc" onclick="drop(${i})"><b>[${i + 1}] ${c.n}</b> ${c.t === 'mon' ? 'зло ' + c.c : 'добро ' + c.g}<small>Нажми, чтобы сбросить</small></button>`).join('') : G.hand.map((c, i) => c.t === 'mon' ? `<button class="hc mon" onclick="summon(${i})" ${G.B || G.pend || G.ap < 1 || G.ep < c.c ? 'disabled' : ''}>${pic(c.k,1)}<b>[${i+1}] ${c.n}</b> зло ${c.c}<small>Дальность ${c.r}. Призвать и напасть первым</small></button>` : `<button class="hc" onclick="play(${i})" ${G.B || G.pend || G.ap < 1 ? 'disabled' : ''}><b>[${i + 1}] ${c.n}</b> добро ${c.g}${c.cap ? `, груз ${c.cap}` : ''}<small>${c.e}</small></button>`).join('');
+      const eq=(G.eq.length||G.act.length)?G.eq.map((c,j)=>`<p>${c.n} (${c.e}, груз ${c.cap}) <button onclick="unq(${j})" ${G.B?'disabled':''}>Снять</button></p>`).join('')+(G.act.length?`<p class="mut">Активная рука (максимум 2):</p>`+G.act.map((c,j)=>`<p>${c.n} (цена ${c.c}, груз ${c.cap}) <button onclick="unqa(${j})" ${G.B?'disabled':''}>Снять</button></p>`).join(''):''):'<p class="mut">Предметов нет.</p>';
+ const hint = G.pend ? `Вытянуто: ${NM[G.pend.t].toLowerCase()}${G.pend.e ? `, зло ${G.pend.e}` : ''}. ${G.pend.sz === 2 ? 'Это большая комната на 2 клетки, R поворачивает её. ' : G.pend.t === 'cor' ? 'Коридор соединяется только концами, R поворачивает его. ' : ''}Нажми «+» (или стрелки и Enter).` : G.B ? 'Идёт бой.' : 'Нажми на соседнюю комнату или стрелки/WASD, чтобы перейти.';
+      A.innerHTML = `${tu}<div class="grid${G.B?' inb':''}"><section class="box w-hand${hl('w-hand')}"><h2>Рука</h2>${G.disc ? `<p class="warn">Конец хода. Сбрось минимум ${G.need} (сброшено: ${G.dn}). Добро уйдёт в сброс, монстры вернутся в логово. Потом рука добавится до 5 карт.</p><p><button onclick="done()" ${G.dn < G.need && G.hand.length ? 'disabled' : ''}>Готово [Пробел]</button></p>` : ''}${hand || '<p class="mut">Пусто</p>'}</section><section class="box w-char${hl('w-char')}${fx && fx.gh ? ' flash' : ''}"><h2>Карта персонажа</h2><p><b>HP ${G.hp}/${G.mx}</b></p><p>${st}</p><p>Груз ${cap()}/3. Дальность ${rng()}. Добро ${G.gp}, зло ${G.ep}.</p><p><b>Действий: ${G.ap}</b></p><p class="${G.good.length <= 3 ? 'warn' : ''}">Карт добра: ${G.good.length}.</p><p class="${G.dun.length <= 3 ? 'warn' : ''}">Комнат в колоде: ${G.dun.length}${G.dun.length <= 3 ? '. Когда они кончатся, а выход не найден, ты проиграешь.' : ''} <span class="mut">Ход ${G.turn}.</span></p>${fG}</section><section class="box w-items${hl('w-items')}"><h2>Предметы</h2>${eq}</section><section class="box w-enemy${hl('w-enemy')}${fx && fx.eh ? ' shake' : ''}"><h2>Враг</h2>${dc}${bt}${fE}</section><section class="box w-field${hl('w-field')}"><h2>Поле</h2><p class="mut">${hint}</p>${G.pend && (G.pend.sz === 2 || G.pend.t === 'cor') ? `<p><button onclick="rot()">Повернуть [R]</button></p>` : ''}<div class="map" style="grid-template-columns:repeat(${x1 - x0 + 1},64px)">${cells}${sprite}</div><p><button onclick="endTurn()" ${G.B || G.pend || G.disc ? 'disabled' : ''}>Завершить ход [Пробел]</button></p></section><section class="box w-log${hl('w-log')}"><h2>История</h2>${lg}</section></div>`
     }
     if (DBG) { dbgFill(); document.getElementById('dbg').hidden = false }
     ui();
