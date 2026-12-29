@@ -30,3 +30,15 @@ function enrage(m) {
     L('Ярость босса', 'bad', `Босс в ярости! Его физическая сила увеличена на 1.`);
   }
 }
+
+function hitChance(x, a, d) {
+
+  let hits = 0;
+  for (let y = 1; y <= 6; y++) {
+    if (x + a > y + d) {
+      hits++;
+    }
+  }
+  return Math.round((hits / 6) * 100);
+}
+
